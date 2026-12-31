@@ -63,7 +63,7 @@ export function SettingsForm({ settings }: { settings: SystemSettingsRecord }) {
     bankBin.trim() && bankAccountNumber.trim() && bankAccountName.trim()
   );
   const previewQrUrl = canPreviewQr
-    ? `https://img.vietqr.io/image/${encodeURIComponent(bankBin.trim())}-${encodeURIComponent(bankAccountNumber.trim())}-compact2.png?amount=100000&addInfo=LHT-TEST&accountName=${encodeURIComponent(bankAccountName.trim().toUpperCase())}`
+    ? `/api/payments/vietqr?bin=${encodeURIComponent(bankBin.trim())}&account=${encodeURIComponent(bankAccountNumber.trim())}&amount=100000&info=${encodeURIComponent("LHT TEST")}`
     : null;
 
   function handleSelectBank(selectedBin: string) {
@@ -236,13 +236,16 @@ export function SettingsForm({ settings }: { settings: SystemSettingsRecord }) {
                 <img
                   src={previewQrUrl}
                   alt="Xem trước mã VietQR"
-                  className="h-44 w-44 rounded-xl border border-[#102B50]/10 bg-white p-1.5 object-contain"
+                  className="h-56 w-56 rounded-xl border border-[#102B50]/10 bg-white p-2 object-contain"
                 />
-                <p className="mt-2 text-xs font-semibold text-[#07172B]">
+                <p className="mt-2.5 text-xs font-semibold text-[#07172B]">
                   Xem trước mã VietQR (mẫu 100.000₫)
                 </p>
-                <p className="text-[11px] text-[#102B50]/65">
+                <p className="text-[11px] text-[#102B50]/75">
                   {bankName || `BIN ${bankBin}`} • {bankAccountNumber}
+                </p>
+                <p className="text-[11px] font-semibold text-[#07172B]">
+                  {bankAccountName.trim().toUpperCase()}
                 </p>
               </>
             ) : (

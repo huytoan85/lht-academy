@@ -188,15 +188,22 @@ export function CheckoutClient({
         </div>
 
         {createdOrder.qrUrl ? (
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2.5">
             <img
               src={createdOrder.qrUrl}
               alt={`VietQR ${createdOrder.orderCode}`}
-              className="h-64 w-64 rounded-2xl border border-[#102B50]/15 bg-white p-2 object-contain"
+              className="h-64 w-64 rounded-2xl border border-[#102B50]/15 bg-white p-3 object-contain"
             />
             <p className="text-xs text-[#102B50]/65">
               Quét mã VietQR bằng ứng dụng ngân hàng của bạn
             </p>
+            <a
+              href={createdOrder.qrUrl}
+              download={`VietQR-${createdOrder.orderCode}.png`}
+              className="text-xs font-bold text-[#102B50] underline hover:text-[#43C8F5]"
+            >
+              Tải ảnh QR về máy
+            </a>
           </div>
         ) : (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">

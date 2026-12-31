@@ -141,11 +141,20 @@ export default async function MyOrdersPage() {
                     return (
                       <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-[#102B50]/10 bg-[#F4F7FB] p-4 text-xs">
                         {qrUrl && (
-                          <img
-                            src={qrUrl}
-                            alt={`VietQR ${order.order_code}`}
-                            className="h-28 w-28 rounded-lg border border-[#102B50]/10 bg-white p-1 object-contain"
-                          />
+                          <div className="flex flex-col items-center gap-1.5">
+                            <img
+                              src={qrUrl}
+                              alt={`VietQR ${order.order_code}`}
+                              className="h-44 w-44 rounded-xl border border-[#102B50]/10 bg-white p-2 object-contain"
+                            />
+                            <a
+                              href={qrUrl}
+                              download={`VietQR-${order.order_code}.png`}
+                              className="text-[11px] font-bold text-[#102B50] underline hover:text-[#43C8F5]"
+                            >
+                              Tải ảnh QR
+                            </a>
+                          </div>
                         )}
                         <div className="space-y-1 text-[#102B50]/80">
                           <p className="font-bold text-[#07172B]">

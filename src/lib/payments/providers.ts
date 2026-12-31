@@ -64,9 +64,8 @@ export function buildVietQRImageUrl(params: {
   const cfg = params.bankConfig ?? getVietQRBankConfig();
   if (!cfg.configured) return null;
 
-  const info = encodeURIComponent(params.orderCode);
-  const accName = encodeURIComponent(cfg.accountName);
-  return `https://img.vietqr.io/image/${cfg.bankBin}-${cfg.accountNumber}-compact2.png?amount=${params.amountVnd}&addInfo=${info}&accountName=${accName}`;
+  const amount = Math.max(0, Math.round(params.amountVnd));
+  return `/api/payments/vietqr?bin=${encodeURIComponent(cfg.bankBin)}&account=${encodeURIComponent(cfg.accountNumber)}&amount=${amount}&info=${encodeURIComponent(params.orderCode)}`;
 }
 
 export function getPaymentProvidersStatus(
