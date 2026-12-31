@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AlertCircle, Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { getDefaultDashboardPath, type UserRole } from "@/lib/auth/types";
+import { signInAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -23,7 +22,6 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 function LoginFormContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
   const urlError = searchParams.get("error");
@@ -36,7 +34,6 @@ function LoginFormContent() {
       : null
   );
   const [showPassword, setShowPassword] = useState(false);
-  const configured = isSupabaseConfigured();
 
   const {
     register,
@@ -49,61 +46,19 @@ function LoginFormContent() {
   async function onSubmit(values: LoginFormValues) {
     setServerError(null);
 
-    if (!configured) {
-      setServerError("Hệ thống chưa cấu hình kết nối Supabase.");
-      return;
-    }
-
     try {
-      const supabase = createClient();
-      const rawIdentifier = values.email.trim();
-      const resolvedEmail = rawIdentifier.includes("@")
-        ? rawIdentifier
-        : `${rawIdentifier.toLowerCase()}@lhtacademy.vn`;
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: resolvedEmail,
+      const result = await signInAction({
+        email: values.email,
         password: values.password,
+        nextPath,
       });
 
-      if (error) {
-        if (error.message.toLowerCase().includes("invalid login credentials")) {
-          setServerError("Email hoặc mật khẩu không chính xác.");
-          return;
-        }
-        if (error.message.toLowerCase().includes("email not confirmed")) {
-          setServerError(
-            "Tài khoản chưa xác minh email. Vui lòng kiểm tra hộp thư để xác nhận trước khi đăng nhập."
-          );
-          return;
-        }
-        setServerError(error.message);
+      if (!result.ok) {
+        setServerError(result.error);
         return;
       }
 
-      if (!data.user) {
-        setServerError("Không thể xác thực phiên đăng nhập.");
-        return;
-      }
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, status")
-        .eq("id", data.user.id)
-        .single();
-
-      if (profile && profile.status !== "active") {
-        await supabase.auth.signOut();
-        setServerError("Tài khoản của bạn đã bị tạm khóa hoặc ngừng hoạt động.");
-        return;
-      }
-
-      const role = (profile?.role as UserRole | undefined) ?? "student";
-      const safeNext =
-        nextPath && nextPath.startsWith("/") ? nextPath : getDefaultDashboardPath(role);
-
-      router.push(safeNext);
-      router.refresh();
+      window.location.assign(result.redirectTo);
     } catch (err) {
       setServerError(
         err instanceof Error ? err.message : "Đã xảy ra lỗi khi đăng nhập."

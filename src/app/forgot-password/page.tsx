@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AlertCircle, ArrowLeft, CheckCircle2, Mail } from "lucide-react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { forgotPasswordAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -19,7 +19,6 @@ type ForgotValues = z.infer<typeof forgotSchema>;
 export default function ForgotPasswordPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const configured = isSupabaseConfigured();
 
   const {
     register,
@@ -33,28 +32,15 @@ export default function ForgotPasswordPage() {
     setServerError(null);
     setSuccessMessage(null);
 
-    if (!configured) {
-      setServerError("Hệ thống chưa cấu hình kết nối Supabase.");
-      return;
-    }
-
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        values.email,
-        {
-          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-        }
-      );
+      const result = await forgotPasswordAction({ email: values.email });
 
-      if (error) {
-        setServerError(error.message);
+      if (!result.ok) {
+        setServerError(result.error);
         return;
       }
 
-      setSuccessMessage(
-        "Nếu email tồn tại trong hệ thống, hướng dẫn khôi phục mật khẩu đã được gửi tới hộp thư của bạn. Vui lòng kiểm tra cả thư mục Spam."
-      );
+      setSuccessMessage(result.message);
     } catch (err) {
       setServerError(
         err instanceof Error ? err.message : "Không thể gửi yêu cầu khôi phục."

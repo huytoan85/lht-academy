@@ -15,7 +15,7 @@ import {
   Phone,
   User,
 } from "lucide-react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { signUpAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -56,7 +56,6 @@ export default function RegisterPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const configured = isSupabaseConfigured();
 
   const {
     register,
@@ -79,43 +78,20 @@ export default function RegisterPage() {
     setServerError(null);
     setSuccessMessage(null);
 
-    if (!configured) {
-      setServerError("Hệ thống chưa cấu hình kết nối Supabase.");
-      return;
-    }
-
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signUp({
+      const result = await signUpAction({
+        fullName: values.fullName,
         email: values.email,
+        phone: values.phone,
         password: values.password,
-        options: {
-          data: {
-            full_name: values.fullName,
-            phone: values.phone || null,
-          },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
-        },
       });
 
-      if (error) {
-        if (error.message.toLowerCase().includes("already registered")) {
-          setServerError("Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.");
-          return;
-        }
-        setServerError(error.message);
+      if (!result.ok) {
+        setServerError(result.error);
         return;
       }
 
-      // Supabase returns an empty identities array when email already exists (with confirmation enabled)
-      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        setServerError("Email này đã tồn tại trong hệ thống. Vui lòng đăng nhập.");
-        return;
-      }
-
-      setSuccessMessage(
-        "Đăng ký thành công! Chúng tôi đã gửi email xác minh tài khoản tới hộp thư của bạn. Vui lòng xác minh email trước khi đăng nhập."
-      );
+      setSuccessMessage(result.message);
       reset();
     } catch (err) {
       setServerError(

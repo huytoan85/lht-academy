@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from "lucide-react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { resetPasswordAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -44,14 +44,18 @@ export default function ResetPasswordPage() {
   });
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
-      setHasSession(false);
-      return;
-    }
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setHasSession(Boolean(data.user));
-    });
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { user?: { id: string } | null }) => {
+        if (active) setHasSession(Boolean(data?.user));
+      })
+      .catch(() => {
+        if (active) setHasSession(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function onSubmit(values: ResetValues) {
@@ -59,13 +63,10 @@ export default function ResetPasswordPage() {
     setSuccessMessage(null);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({
-        password: values.password,
-      });
+      const result = await resetPasswordAction({ password: values.password });
 
-      if (error) {
-        setServerError(error.message);
+      if (!result.ok) {
+        setServerError(result.error);
         return;
       }
 

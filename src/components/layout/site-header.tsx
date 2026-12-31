@@ -1,17 +1,16 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, User, X } from "lucide-react";
 import { ACADEMIES } from "@/lib/data/academies";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { signOutAction } from "@/app/auth/actions";
 import { getDefaultDashboardPath, type UserRole } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authUser, setAuthUser] = useState<{
     email: string;
@@ -19,49 +18,35 @@ export function SiteHeader() {
   } | null>(null);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) return;
-    const supabase = createClient();
+    let active = true;
 
     async function syncSession() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        setAuthUser(null);
-        return;
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          user?: { email: string; role: UserRole } | null;
+        };
+        if (active) {
+          setAuthUser(data.user ?? null);
+        }
+      } catch {
+        // Ignore transient header session fetch errors
       }
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single();
-      setAuthUser({
-        email: user.email ?? "",
-        role: (profile?.role as UserRole | undefined) ?? "student",
-      });
     }
 
     syncSession();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      syncSession();
-    });
-
     return () => {
-      subscription.unsubscribe();
+      active = false;
     };
-  }, []);
+  }, [pathname]);
 
   async function handleLogout() {
-    if (!isSupabaseConfigured()) return;
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await signOutAction();
     setAuthUser(null);
     setMobileOpen(false);
-    router.push("/login");
-    router.refresh();
+    window.location.assign("/login");
   }
 
   const navItems = [
