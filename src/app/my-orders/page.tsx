@@ -9,6 +9,8 @@ import {
   type OrderStatus,
   type PaymentMethod,
 } from "@/lib/payments/types";
+import { getActiveVietQRBankConfig } from "@/lib/payments/bank-config";
+import { buildVietQRImageUrl } from "@/lib/payments/providers";
 import { formatVND } from "@/lib/utils";
 import { CancelOrderButton } from "@/components/payments/cancel-order-button";
 import { Badge } from "@/components/ui/badge";
@@ -23,17 +25,19 @@ export default async function MyOrdersPage() {
   const profile = await requireAuth();
   const supabase = await createClient();
 
-  const [{ data: ordersData }, { data: subsData }] = await Promise.all([
-    supabase
-      .from("orders")
-      .select("*, order_items(item_name, item_type, plan_id, course_id)")
-      .eq("user_id", profile.id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("subscriptions")
-      .select("order_id, expires_at, status")
-      .eq("user_id", profile.id),
-  ]);
+  const [{ data: ordersData }, { data: subsData }, bankConfig] =
+    await Promise.all([
+      supabase
+        .from("orders")
+        .select("*, order_items(item_name, item_type, plan_id, course_id)")
+        .eq("user_id", profile.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("subscriptions")
+        .select("order_id, expires_at, status")
+        .eq("user_id", profile.id),
+      getActiveVietQRBankConfig(),
+    ]);
 
   const subByOrder = new Map(
     (subsData ?? []).filter((s) => s.order_id).map((s) => [s.order_id!, s])
@@ -124,6 +128,58 @@ export default async function MyOrdersPage() {
                     )}
                   </div>
                 </div>
+
+                {status === "pending" &&
+                  order.payment_method === "vietqr" &&
+                  (() => {
+                    const qrUrl = buildVietQRImageUrl({
+                      amountVnd: order.total_vnd,
+                      orderCode: order.order_code,
+                      bankConfig,
+                    });
+                    if (!qrUrl && !bankConfig.accountNumber) return null;
+                    return (
+                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-[#102B50]/10 bg-[#F4F7FB] p-4 text-xs">
+                        {qrUrl && (
+                          <img
+                            src={qrUrl}
+                            alt={`VietQR ${order.order_code}`}
+                            className="h-28 w-28 rounded-lg border border-[#102B50]/10 bg-white p-1 object-contain"
+                          />
+                        )}
+                        <div className="space-y-1 text-[#102B50]/80">
+                          <p className="font-bold text-[#07172B]">
+                            Thông tin chuyển khoản VietQR
+                          </p>
+                          {bankConfig.bankName && (
+                            <p>
+                              Ngân hàng: <strong>{bankConfig.bankName}</strong>
+                            </p>
+                          )}
+                          {bankConfig.accountNumber && (
+                            <p>
+                              Số tài khoản:{" "}
+                              <strong className="font-mono">
+                                {bankConfig.accountNumber}
+                              </strong>
+                            </p>
+                          )}
+                          {bankConfig.accountName && (
+                            <p>
+                              Chủ tài khoản:{" "}
+                              <strong>{bankConfig.accountName}</strong>
+                            </p>
+                          )}
+                          <p>
+                            Nội dung CK:{" "}
+                            <strong className="font-mono text-[#07172B]">
+                              {order.order_code}
+                            </strong>
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
               </Card>
             );
           })}

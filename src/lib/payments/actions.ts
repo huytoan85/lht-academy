@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAuth, requireRole } from "@/lib/auth/server";
 import type { ActionResult } from "@/lib/auth/actions";
 import { buildVietQRImageUrl } from "./providers";
+import { getActiveVietQRBankConfig } from "./bank-config";
 import { sendTransactionalEmail } from "./email";
 
 const checkoutSchema = z.object({
@@ -146,6 +147,8 @@ export async function createCheckoutOrderAction(
 
   const d = parsed.data;
   const supabase = await createClient();
+  const bankConfig =
+    d.paymentMethod === "vietqr" ? await getActiveVietQRBankConfig() : undefined;
 
   // Idempotency guard: return existing order if double-clicked
   const { data: existingOrder } = await supabase
@@ -167,6 +170,7 @@ export async function createCheckoutOrderAction(
           ? buildVietQRImageUrl({
               amountVnd: existingOrder.total_vnd,
               orderCode: existingOrder.order_code,
+              bankConfig,
             })
           : null,
     };
@@ -221,7 +225,7 @@ export async function createCheckoutOrderAction(
   const now = new Date();
   const datePart = now.toISOString().slice(0, 10).replace(/-/g, "");
   const randPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-  const orderCode = `TLA-${datePart}-${randPart}`;
+  const orderCode = `LHT-${datePart}-${randPart}`;
   const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
 
   const { data: order, error: orderError } = await supabase
@@ -263,7 +267,7 @@ export async function createCheckoutOrderAction(
 
   const qrUrl =
     d.paymentMethod === "vietqr"
-      ? buildVietQRImageUrl({ amountVnd: totalVnd, orderCode })
+      ? buildVietQRImageUrl({ amountVnd: totalVnd, orderCode, bankConfig })
       : null;
 
   await supabase.from("payments").insert({

@@ -206,9 +206,20 @@ export async function adminUpdateSystemSettingsAction(input: {
   refundPolicy: string;
   paymentDisplayNote: string;
   homepageBannerText: string;
+  bankBin?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankAccountName?: string;
+  bankBranch?: string;
 }): Promise<ActionResult> {
   const admin = await requireRole(["admin"]);
   const supabase = await createClient();
+
+  const bankBin = input.bankBin?.trim() ?? "";
+  const bankName = input.bankName?.trim() ?? "";
+  const bankAccountNumber = input.bankAccountNumber?.trim() ?? "";
+  const bankAccountName = input.bankAccountName?.trim().toUpperCase() ?? "";
+  const bankBranch = input.bankBranch?.trim() ?? "";
 
   const { error } = await supabase
     .from("system_settings")
@@ -223,6 +234,11 @@ export async function adminUpdateSystemSettingsAction(input: {
       refund_policy: input.refundPolicy.trim(),
       payment_display_note: input.paymentDisplayNote.trim(),
       homepage_banner_text: input.homepageBannerText.trim(),
+      bank_bin: bankBin,
+      bank_name: bankName,
+      bank_account_number: bankAccountNumber,
+      bank_account_name: bankAccountName,
+      bank_branch: bankBranch,
       updated_by: admin.id,
     })
     .eq("id", 1);
@@ -232,10 +248,15 @@ export async function adminUpdateSystemSettingsAction(input: {
   await supabase.from("audit_logs").insert({
     actor_id: admin.id,
     action: "UPDATE_SYSTEM_SETTINGS",
-    details: { academy_name: input.academyName },
+    details: {
+      academy_name: input.academyName,
+      bank_configured: Boolean(bankBin && bankAccountNumber && bankAccountName),
+    },
     result: "success",
   });
 
   revalidatePath("/admin/settings");
+  revalidatePath("/checkout");
+  revalidatePath("/my-orders");
   return { ok: true, message: "Đã lưu cấu hình hệ thống." };
 }

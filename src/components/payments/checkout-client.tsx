@@ -177,6 +177,12 @@ export function CheckoutClient({
                 <span className="text-[#102B50]/70">Chủ tài khoản:</span>
                 <strong>{bankConfig.accountName}</strong>
               </div>
+              {bankConfig.bankBranch && (
+                <div className="flex justify-between">
+                  <span className="text-[#102B50]/70">Chi nhánh:</span>
+                  <strong>{bankConfig.bankBranch}</strong>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -194,9 +200,10 @@ export function CheckoutClient({
           </div>
         ) : (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
-            Chưa cấu hình đầy đủ <code>VIETQR_BANK_BIN</code> /{" "}
-            <code>BANK_ACCOUNT_NUMBER</code> để tạo ảnh QR tự động. Vui lòng
-            chuyển khoản theo thông tin tài khoản hoặc xem tại{" "}
+            Học viện chưa cập nhật đầy đủ thông tin tài khoản ngân hàng để tạo
+            mã QR tự động. Vui lòng liên hệ Hotline/Zalo{" "}
+            <strong className="font-semibold">0933750577</strong> hoặc xem lại
+            đơn hàng tại{" "}
             <Link href="/my-orders" className="font-bold underline">
               Đơn hàng của tôi
             </Link>

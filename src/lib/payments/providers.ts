@@ -13,29 +13,55 @@ export interface VietQRBankConfig {
   bankName: string;
   accountNumber: string;
   accountName: string;
+  bankBranch: string;
   configured: boolean;
 }
 
-export function getVietQRBankConfig(): VietQRBankConfig {
-  const bankBin = process.env.VIETQR_BANK_BIN?.trim() || "";
-  const bankName = process.env.BANK_NAME?.trim() || "";
-  const accountNumber = process.env.BANK_ACCOUNT_NUMBER?.trim() || "";
-  const accountName = process.env.BANK_ACCOUNT_NAME?.trim() || "";
+export interface DbBankSettings {
+  bank_bin?: string | null;
+  bank_name?: string | null;
+  bank_account_number?: string | null;
+  bank_account_name?: string | null;
+  bank_branch?: string | null;
+}
+
+export function resolveVietQRBankConfig(
+  dbSettings?: DbBankSettings | null
+): VietQRBankConfig {
+  const bankBin =
+    dbSettings?.bank_bin?.trim() || process.env.VIETQR_BANK_BIN?.trim() || "";
+  const bankName =
+    dbSettings?.bank_name?.trim() || process.env.BANK_NAME?.trim() || "";
+  const accountNumber =
+    dbSettings?.bank_account_number?.trim() ||
+    process.env.BANK_ACCOUNT_NUMBER?.trim() ||
+    "";
+  const accountName =
+    dbSettings?.bank_account_name?.trim() ||
+    process.env.BANK_ACCOUNT_NAME?.trim() ||
+    "";
+  const bankBranch = dbSettings?.bank_branch?.trim() || "";
 
   return {
     bankBin,
     bankName,
     accountNumber,
     accountName,
+    bankBranch,
     configured: Boolean(bankBin && accountNumber && accountName),
   };
+}
+
+export function getVietQRBankConfig(): VietQRBankConfig {
+  return resolveVietQRBankConfig(null);
 }
 
 export function buildVietQRImageUrl(params: {
   amountVnd: number;
   orderCode: string;
+  bankConfig?: VietQRBankConfig;
 }): string | null {
-  const cfg = getVietQRBankConfig();
+  const cfg = params.bankConfig ?? getVietQRBankConfig();
   if (!cfg.configured) return null;
 
   const info = encodeURIComponent(params.orderCode);
@@ -43,8 +69,10 @@ export function buildVietQRImageUrl(params: {
   return `https://img.vietqr.io/image/${cfg.bankBin}-${cfg.accountNumber}-compact2.png?amount=${params.amountVnd}&addInfo=${info}&accountName=${accName}`;
 }
 
-export function getPaymentProvidersStatus(): ProviderStatus[] {
-  const vietqr = getVietQRBankConfig();
+export function getPaymentProvidersStatus(
+  bankConfig?: VietQRBankConfig
+): ProviderStatus[] {
+  const vietqr = bankConfig ?? getVietQRBankConfig();
   const payosConfigured = Boolean(
     process.env.PAYOS_CLIENT_ID &&
       process.env.PAYOS_API_KEY &&

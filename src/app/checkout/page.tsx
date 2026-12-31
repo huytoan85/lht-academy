@@ -3,10 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAuth } from "@/lib/auth/server";
-import {
-  getPaymentProvidersStatus,
-  getVietQRBankConfig,
-} from "@/lib/payments/providers";
+import { getPaymentProvidersStatus } from "@/lib/payments/providers";
+import { getActiveVietQRBankConfig } from "@/lib/payments/bank-config";
 import { getBillingCycleLabel, type BillingCycle } from "@/lib/payments/types";
 import { CheckoutClient } from "@/components/payments/checkout-client";
 import { Card } from "@/components/ui/card";
@@ -30,6 +28,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   const supabase = await createClient();
 
   const orderType = params.type === "course" ? "course" : "membership";
+  const bankConfig = await getActiveVietQRBankConfig();
   let targetId = "";
   let itemName = "";
   let itemSubtitle = "";
@@ -108,8 +107,8 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
           buyerName={profile.full_name}
           buyerEmail={profile.email}
           buyerPhone={profile.phone ?? ""}
-          providers={getPaymentProvidersStatus()}
-          bankConfig={getVietQRBankConfig()}
+          providers={getPaymentProvidersStatus(bankConfig)}
+          bankConfig={bankConfig}
         />
       )}
     </div>
