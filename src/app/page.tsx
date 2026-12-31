@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   Award,
@@ -255,23 +256,24 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid items-center gap-10 rounded-3xl bg-[#07172B] p-8 text-white sm:p-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#102B50] to-[#07172B] p-8">
-              <div className="bg-academy-grid absolute inset-0 opacity-60" />
-              <div className="relative space-y-4">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#43C8F5]/15 border border-[#43C8F5]/40 text-2xl font-extrabold text-[#43C8F5]">
-                  LHT
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#D6B15E]">
-                    Giảng viên &amp; Nhà sáng lập
-                  </p>
-                  <h3 className="mt-1 text-2xl font-extrabold text-white">
-                    {INSTRUCTOR_PROFILE.name}
-                  </h3>
-                  <p className="mt-1 text-sm text-white/75">
-                    {INSTRUCTOR_PROFILE.tagline}
-                  </p>
-                </div>
+            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#102B50]">
+              <Image
+                src="/images/le-huy-toan.jpg"
+                alt="Giảng viên Lê Huy Toàn"
+                width={600}
+                height={750}
+                className="h-[420px] w-full object-cover object-top"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07172B] via-[#07172B]/85 to-transparent p-6">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#D6B15E]">
+                  Giảng viên &amp; Nhà sáng lập
+                </p>
+                <h3 className="mt-1 text-2xl font-extrabold text-white">
+                  {INSTRUCTOR_PROFILE.name}
+                </h3>
+                <p className="mt-1 text-xs text-white/80">
+                  {INSTRUCTOR_PROFILE.tagline}
+                </p>
               </div>
             </div>
           </div>

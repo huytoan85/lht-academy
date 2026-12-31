@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -40,6 +41,13 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <Card className="p-8 lg:col-span-5 bg-[#07172B] text-white border-none">
+            <Image
+              src="/images/le-huy-toan.jpg"
+              alt="Giảng viên Lê Huy Toàn"
+              width={600}
+              height={750}
+              className="mb-6 h-80 w-full rounded-2xl object-cover object-top border border-white/15"
+            />
             <p className="text-xs font-bold uppercase tracking-widest text-[#D6B15E]">
               Giảng viên chính &amp; Nhà sáng lập
             </p>
