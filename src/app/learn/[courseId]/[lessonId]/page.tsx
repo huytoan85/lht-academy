@@ -129,7 +129,7 @@ export default async function LearnLessonPage({ params }: LearnPageProps) {
     typedLesson.lesson_type === "video" && !isLockedByPrevious
       ? resolveVideoPlaybackSource(
           typedLesson.video_provider,
-          typedLesson.video_playback_id
+          typedLesson.video_url || typedLesson.video_playback_id
         )
       : null;
 
@@ -202,6 +202,8 @@ export default async function LearnLessonPage({ params }: LearnPageProps) {
                     courseId={courseId}
                     lessonId={lessonId}
                     playbackUrl={videoSource.playbackUrl}
+                    mode={videoSource.mode}
+                    notice={videoSource.notice}
                     initialPositionSeconds={
                       currentProgress?.last_position_seconds ?? 0
                     }
@@ -281,8 +283,9 @@ export default async function LearnLessonPage({ params }: LearnPageProps) {
                 </Card>
               )}
 
-              {/* Explicit completion button for non-video lessons */}
-              {typedLesson.lesson_type !== "video" && (
+              {/* Explicit completion button for non-video or iframe lessons */}
+              {(typedLesson.lesson_type !== "video" ||
+                videoSource?.mode === "iframe") && (
                 <div className="pt-2">
                   <LessonCompleteButton
                     courseId={courseId}

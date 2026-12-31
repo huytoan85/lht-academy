@@ -79,9 +79,10 @@ Migration `0003_phase3_lms_core.sql` tự động tạo 2 bucket:
 - `course-thumbnails` (Public, giới hạn 5MB, chỉ `admin`/`instructor` upload).
 - `course-materials` (Private, giới hạn 25MB cho PDF/PPTX/DOCX/ZIP, học viên tải qua `/api/lms/resources/[lessonId]` với Signed URL 60 giây).
 
-### B. Tích hợp Video Provider (Mux / Bunny Stream / Cloudflare Stream)
-- Trong Course Studio (`/admin/courses/[courseId]`), chọn `video_provider` (`mux`, `bunny_stream`, `cloudflare_stream`, `direct`) và nhập Playback ID hoặc Stream URL.
-- Nếu dùng Bunny Stream hoặc Cloudflare Stream với Playback ID ngắn, cấu hình thêm `BUNNY_STREAM_CDN_HOST` hoặc `CLOUDFLARE_STREAM_CUSTOMER_SUBDOMAIN` trong `.env.local` và Vercel.
+### B. Tích hợp Video Provider (YouTube, Google Drive, Mux, Bunny, Cloudflare Stream)
+- **YouTube & Google Drive (`/admin/courses/[courseId]/content`):** Dán URL YouTube (thường hoặc Shorts) hoặc Google Drive vào **Video LMS Studio**. Hệ thống tự nhận diện nguồn video, kiểm tra nhúng trước khi lưu và phát trực tiếp trong phòng học `/learn/[courseId]`.
+- **Lưu ý bảo mật:** YouTube Unlisted và Google Drive link-sharing không thể ngăn hoàn toàn việc chia sẻ link nếu người xem tự sao chép từ trình duyệt. Với nội dung trả phí cần bảo mật cao hơn, hệ thống hỗ trợ sẵn `mux`, `bunny_stream` và `cloudflare_stream` (cấu hình `BUNNY_STREAM_CDN_HOST` hoặc `CLOUDFLARE_STREAM_CUSTOMER_SUBDOMAIN`).
+- Video trả phí được bảo vệ bởi RLS và API `/api/lms/video/[lessonId]`: không trả về `video_url` cho client nếu học viên chưa được cấp quyền.
 
 ### C. Tạo khóa học đầu tiên & Cấp quyền học viên
 1. Đăng nhập bằng tài khoản `admin` → truy cập `/admin/courses` → **Tạo khóa học mới**.

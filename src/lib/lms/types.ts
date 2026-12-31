@@ -10,6 +10,8 @@ export type LessonType =
   | "assignment"
   | "external_link";
 export type VideoProvider =
+  | "youtube"
+  | "google_drive"
   | "mux"
   | "bunny_stream"
   | "cloudflare_stream"
@@ -61,6 +63,8 @@ export interface LessonRecord {
   lesson_type: LessonType;
   content_html: string | null;
   video_provider: VideoProvider | null;
+  video_url: string | null;
+  thumbnail_url: string | null;
   video_asset_id: string | null;
   video_playback_id: string | null;
   attachment_path: string | null;

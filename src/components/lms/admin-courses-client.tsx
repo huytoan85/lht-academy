@@ -441,6 +441,12 @@ export function AdminCoursesClient({
                         <Eye className="h-4 w-4" />
                       </Link>
                       <Link
+                        href={`/admin/courses/${course.id}/content`}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#43C8F5] px-2.5 text-xs font-bold text-[#07172B] hover:bg-[#5fd3f8]"
+                      >
+                        Video LMS
+                      </Link>
+                      <Link
                         href={`/admin/courses/${course.id}`}
                         className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#102B50] px-3 text-xs font-bold text-white hover:bg-[#173a6b]"
                       >

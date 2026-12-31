@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
   CheckCircle2,
   Maximize,
   Pause,
@@ -14,6 +15,8 @@ interface VideoPlayerProps {
   courseId: string;
   lessonId: string;
   playbackUrl: string;
+  mode?: "iframe" | "html5";
+  notice?: string | null;
   initialPositionSeconds: number;
   initialWatchedSeconds: number;
   durationSeconds: number;
@@ -26,6 +29,8 @@ export function VideoPlayer({
   courseId,
   lessonId,
   playbackUrl,
+  mode = "html5",
+  notice,
   initialPositionSeconds,
   initialWatchedSeconds,
   durationSeconds,
@@ -44,6 +49,7 @@ export function VideoPlayer({
   const [duration, setDuration] = useState(durationSeconds);
   const [isCompleted, setIsCompleted] = useState(initialCompleted);
   const [watchedSeconds, setWatchedSeconds] = useState(initialWatchedSeconds);
+  const [embedError, setEmbedError] = useState(false);
 
   const saveProgress = useCallback(
     async (pos: number, watched: number) => {
@@ -72,6 +78,7 @@ export function VideoPlayer({
   );
 
   useEffect(() => {
+    if (mode !== "html5") return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -79,14 +86,57 @@ export function VideoPlayer({
       if (video.duration && !Number.isNaN(video.duration)) {
         setDuration(Math.floor(video.duration));
       }
-      if (initialPositionSeconds > 0 && initialPositionSeconds < (video.duration || Infinity)) {
+      if (
+        initialPositionSeconds > 0 &&
+        initialPositionSeconds < (video.duration || Infinity)
+      ) {
         video.currentTime = initialPositionSeconds;
       }
     };
 
     video.addEventListener("loadedmetadata", handleLoaded);
     return () => video.removeEventListener("loadedmetadata", handleLoaded);
-  }, [initialPositionSeconds]);
+  }, [initialPositionSeconds, mode]);
+
+  if (mode === "iframe") {
+    return (
+      <div className="space-y-3">
+        <div
+          ref={containerRef}
+          className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[#102B50]/20 bg-[#07172B] shadow-xl"
+        >
+          {embedError ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-white">
+              <AlertCircle className="h-8 w-8 text-[#D6B15E]" />
+              <p className="text-sm font-bold">
+                Video hiện không thể phát nhúng.
+              </p>
+              <p className="max-w-md text-xs text-white/75">
+                {notice ||
+                  "Vui lòng kiểm tra quyền chia sẻ video (YouTube Unlisted/Public hoặc Google Drive bật quyền xem cho người có đường liên kết)."}
+              </p>
+            </div>
+          ) : (
+            <iframe
+              src={playbackUrl}
+              title="Trình phát video bài giảng LHT ACADEMY"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+              onError={() => setEmbedError(true)}
+              className="h-full w-full border-0"
+            />
+          )}
+        </div>
+
+        {notice && (
+          <div className="flex items-start gap-2 rounded-xl border border-[#43C8F5]/30 bg-[#43C8F5]/10 px-4 py-2.5 text-xs text-[#07172B]">
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#102B50] mt-0.5" />
+            <span>{notice}</span>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   function togglePlay() {
     const video = videoRef.current;
@@ -196,7 +246,6 @@ export function VideoPlayer({
           className="aspect-video w-full bg-black cursor-pointer"
         />
 
-        {/* Custom Controls */}
         <div className="bg-[#07172B]/95 px-4 py-3 text-white space-y-2">
           <input
             type="range"

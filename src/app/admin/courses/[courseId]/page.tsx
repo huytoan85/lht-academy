@@ -143,13 +143,21 @@ export default async function CourseStudioPage({
           </div>
         </div>
 
-        <Link
-          href={`/courses/${course.slug}`}
-          className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#102B50]/20 bg-white px-4 text-xs font-bold text-[#102B50] hover:bg-[#F4F7FB]"
-        >
-          <Eye className="h-4 w-4" />
-          Xem trước trang khóa học
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/admin/courses/${courseId}/content`}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#43C8F5] px-4 text-xs font-bold text-[#07172B] hover:bg-[#5fd3f8]"
+          >
+            Quản lý Video (YouTube / Google Drive)
+          </Link>
+          <Link
+            href={`/courses/${course.slug}`}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#102B50]/20 bg-white px-4 text-xs font-bold text-[#102B50] hover:bg-[#F4F7FB]"
+          >
+            <Eye className="h-4 w-4" />
+            Xem trước trang khóa học
+          </Link>
+        </div>
       </div>
 
       <CourseEditorForm

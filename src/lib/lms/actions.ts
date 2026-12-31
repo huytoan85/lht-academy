@@ -7,6 +7,7 @@ import { requireAuth, requireRole } from "@/lib/auth/server";
 import type { ActionResult } from "@/lib/auth/actions";
 import { sanitizeLessonHtml } from "./sanitize";
 import { slugifyVietnamese } from "./types";
+import { parseVideoUrl } from "./video-provider";
 
 const courseSchema = z.object({
   title: z.string().trim().min(3, "Tên khóa học tối thiểu 3 ký tự."),
@@ -46,9 +47,18 @@ const lessonSchema = z.object({
   ]),
   contentHtml: z.string().optional().or(z.literal("")),
   videoProvider: z
-    .enum(["mux", "bunny_stream", "cloudflare_stream", "direct"])
+    .enum([
+      "youtube",
+      "google_drive",
+      "mux",
+      "bunny_stream",
+      "cloudflare_stream",
+      "direct",
+    ])
     .nullable()
     .optional(),
+  videoUrl: z.string().trim().optional().or(z.literal("")),
+  thumbnailUrl: z.string().trim().optional().or(z.literal("")),
   videoAssetId: z.string().trim().optional().or(z.literal("")),
   videoPlaybackId: z.string().trim().optional().or(z.literal("")),
   attachmentPath: z.string().trim().optional().or(z.literal("")),
@@ -443,6 +453,19 @@ export async function createLessonAction(
     const nextOrder = (last?.sort_order ?? 0) + 1;
     const slug = `${slugifyVietnamese(d.title) || "bai-hoc"}-${Date.now().toString(36)}`;
 
+    const rawVideoInput = d.videoUrl || d.videoPlaybackId || "";
+    const parsedVideo =
+      d.lessonType === "video" && rawVideoInput
+        ? parseVideoUrl(rawVideoInput, d.videoProvider ?? null)
+        : null;
+
+    if (parsedVideo && !parsedVideo.isValid) {
+      return {
+        ok: false,
+        message: parsedVideo.notice || "URL video không hợp lệ.",
+      };
+    }
+
     const { error } = await supabase.from("lessons").insert({
       course_id: d.courseId,
       section_id: d.sectionId,
@@ -451,9 +474,11 @@ export async function createLessonAction(
       description: d.description || null,
       lesson_type: d.lessonType,
       content_html: sanitizeLessonHtml(d.contentHtml),
-      video_provider: d.videoProvider ?? null,
-      video_asset_id: d.videoAssetId || null,
-      video_playback_id: d.videoPlaybackId || null,
+      video_provider: parsedVideo ? parsedVideo.provider : d.videoProvider ?? null,
+      video_url: d.videoUrl || null,
+      thumbnail_url: d.thumbnailUrl || parsedVideo?.thumbnailUrl || null,
+      video_asset_id: parsedVideo?.assetId || d.videoAssetId || null,
+      video_playback_id: d.videoPlaybackId || parsedVideo?.assetId || null,
       attachment_path: d.attachmentPath || null,
       attachment_name: d.attachmentName || null,
       external_url: d.externalUrl || null,
@@ -467,6 +492,8 @@ export async function createLessonAction(
     if (error) return { ok: false, message: error.message };
 
     revalidatePath(`/admin/courses/${d.courseId}`);
+    revalidatePath(`/admin/courses/${d.courseId}/content`);
+    revalidatePath(`/learn/${d.courseId}`);
     return { ok: true, message: "Đã thêm bài học mới." };
   } catch (err) {
     return {
@@ -492,6 +519,19 @@ export async function updateLessonAction(
     const d = parsed.data;
     const { supabase } = await assertCanManageCourse(d.courseId);
 
+    const rawVideoInput = d.videoUrl || d.videoPlaybackId || "";
+    const parsedVideo =
+      d.lessonType === "video" && rawVideoInput
+        ? parseVideoUrl(rawVideoInput, d.videoProvider ?? null)
+        : null;
+
+    if (parsedVideo && !parsedVideo.isValid) {
+      return {
+        ok: false,
+        message: parsedVideo.notice || "URL video không hợp lệ.",
+      };
+    }
+
     const { error } = await supabase
       .from("lessons")
       .update({
@@ -500,9 +540,11 @@ export async function updateLessonAction(
         description: d.description || null,
         lesson_type: d.lessonType,
         content_html: sanitizeLessonHtml(d.contentHtml),
-        video_provider: d.videoProvider ?? null,
-        video_asset_id: d.videoAssetId || null,
-        video_playback_id: d.videoPlaybackId || null,
+        video_provider: parsedVideo ? parsedVideo.provider : d.videoProvider ?? null,
+        video_url: d.videoUrl || null,
+        thumbnail_url: d.thumbnailUrl || parsedVideo?.thumbnailUrl || null,
+        video_asset_id: parsedVideo?.assetId || d.videoAssetId || null,
+        video_playback_id: d.videoPlaybackId || parsedVideo?.assetId || null,
         attachment_path: d.attachmentPath || null,
         attachment_name: d.attachmentName || null,
         external_url: d.externalUrl || null,
@@ -517,6 +559,8 @@ export async function updateLessonAction(
     if (error) return { ok: false, message: error.message };
 
     revalidatePath(`/admin/courses/${d.courseId}`);
+    revalidatePath(`/admin/courses/${d.courseId}/content`);
+    revalidatePath(`/learn/${d.courseId}`);
     return { ok: true, message: "Đã cập nhật bài học." };
   } catch (err) {
     return {
@@ -701,7 +745,7 @@ export async function confirmLessonCompleteAction(
 
   const { data: lesson } = await supabase
     .from("lessons")
-    .select("id, lesson_type, duration_seconds")
+    .select("id, lesson_type, video_provider, duration_seconds")
     .eq("id", lessonId)
     .eq("course_id", courseId)
     .single();
@@ -710,7 +754,11 @@ export async function confirmLessonCompleteAction(
     return { ok: false, message: "Không có quyền truy cập bài học này." };
   }
 
-  if (lesson.lesson_type === "video") {
+  const isIframeVideo =
+    lesson.video_provider === "youtube" ||
+    lesson.video_provider === "google_drive";
+
+  if (lesson.lesson_type === "video" && !isIframeVideo) {
     const { data: progress } = await supabase
       .from("lesson_progress")
       .select("watched_seconds")
@@ -748,6 +796,7 @@ export async function confirmLessonCompleteAction(
     return { ok: false, message: "Không thể cập nhật tiến độ: " + error.message };
   }
 
+  revalidatePath(`/learn/${courseId}`);
   revalidatePath(`/learn/${courseId}/${lessonId}`);
   revalidatePath("/my-learning");
   return { ok: true, message: "Đã ghi nhận hoàn thành bài học!" };
