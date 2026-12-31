@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { AlertCircle, CheckCircle2, Landmark, QrCode, Save } from "lucide-react";
 import { adminUpdateSystemSettingsAction } from "@/lib/admin/actions";
 import { VIETNAM_BANKS } from "@/lib/payments/vietqr-banks";
+import { VietQRCard } from "@/components/payments/vietqr-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -230,34 +231,31 @@ export function SettingsForm({ settings }: { settings: SystemSettingsRecord }) {
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#102B50]/15 bg-[#F4F7FB] p-4 text-center lg:col-span-4">
+          <div className="lg:col-span-4">
             {previewQrUrl ? (
-              <>
-                <img
-                  src={previewQrUrl}
-                  alt="Xem trước mã VietQR"
-                  className="h-56 w-56 rounded-xl border border-[#102B50]/10 bg-white p-2 object-contain"
-                />
-                <p className="mt-2.5 text-xs font-semibold text-[#07172B]">
-                  Xem trước mã VietQR (mẫu 100.000₫)
-                </p>
-                <p className="text-[11px] text-[#102B50]/75">
-                  {bankName || `BIN ${bankBin}`} • {bankAccountNumber}
-                </p>
-                <p className="text-[11px] font-semibold text-[#07172B]">
-                  {bankAccountName.trim().toUpperCase()}
-                </p>
-              </>
+              <VietQRCard
+                compact
+                qrUrl={previewQrUrl}
+                orderCode="LHT TEST"
+                amountVnd={100000}
+                bankName={bankName || `BIN ${bankBin}`}
+                accountNumber={bankAccountNumber}
+                accountName={bankAccountName.trim().toUpperCase()}
+                bankBranch={bankBranch}
+                caption="Xem trước mã VietQR (mẫu 100.000₫)"
+              />
             ) : (
-              <div className="space-y-2 py-6 text-[#102B50]/60">
-                <QrCode className="mx-auto h-10 w-10 text-[#102B50]/35" />
-                <p className="text-xs font-semibold text-[#07172B]">
-                  Chưa đủ thông tin tạo QR
-                </p>
-                <p className="text-[11px]">
-                  Chọn ngân hàng, nhập Số tài khoản và Tên chủ tài khoản để xem
-                  trước mã QR thanh toán.
-                </p>
+              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-[#102B50]/15 bg-[#F4F7FB] p-4 text-center">
+                <div className="space-y-2 py-6 text-[#102B50]/60">
+                  <QrCode className="mx-auto h-10 w-10 text-[#102B50]/35" />
+                  <p className="text-xs font-semibold text-[#07172B]">
+                    Chưa đủ thông tin tạo QR
+                  </p>
+                  <p className="text-[11px]">
+                    Chọn ngân hàng, nhập Số tài khoản và Tên chủ tài khoản để xem
+                    trước mã QR thanh toán.
+                  </p>
+                </div>
               </div>
             )}
           </div>

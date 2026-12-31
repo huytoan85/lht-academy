@@ -13,6 +13,7 @@ import { getActiveVietQRBankConfig } from "@/lib/payments/bank-config";
 import { buildVietQRImageUrl } from "@/lib/payments/providers";
 import { formatVND } from "@/lib/utils";
 import { CancelOrderButton } from "@/components/payments/cancel-order-button";
+import { VietQRCard } from "@/components/payments/vietqr-card";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
@@ -137,55 +138,19 @@ export default async function MyOrdersPage() {
                       orderCode: order.order_code,
                       bankConfig,
                     });
-                    if (!qrUrl && !bankConfig.accountNumber) return null;
+                    if (!qrUrl) return null;
                     return (
-                      <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-[#102B50]/10 bg-[#F4F7FB] p-4 text-xs">
-                        {qrUrl && (
-                          <div className="flex flex-col items-center gap-1.5">
-                            <img
-                              src={qrUrl}
-                              alt={`VietQR ${order.order_code}`}
-                              className="h-44 w-44 rounded-xl border border-[#102B50]/10 bg-white p-2 object-contain"
-                            />
-                            <a
-                              href={qrUrl}
-                              download={`VietQR-${order.order_code}.png`}
-                              className="text-[11px] font-bold text-[#102B50] underline hover:text-[#43C8F5]"
-                            >
-                              Tải ảnh QR
-                            </a>
-                          </div>
-                        )}
-                        <div className="space-y-1 text-[#102B50]/80">
-                          <p className="font-bold text-[#07172B]">
-                            Thông tin chuyển khoản VietQR
-                          </p>
-                          {bankConfig.bankName && (
-                            <p>
-                              Ngân hàng: <strong>{bankConfig.bankName}</strong>
-                            </p>
-                          )}
-                          {bankConfig.accountNumber && (
-                            <p>
-                              Số tài khoản:{" "}
-                              <strong className="font-mono">
-                                {bankConfig.accountNumber}
-                              </strong>
-                            </p>
-                          )}
-                          {bankConfig.accountName && (
-                            <p>
-                              Chủ tài khoản:{" "}
-                              <strong>{bankConfig.accountName}</strong>
-                            </p>
-                          )}
-                          <p>
-                            Nội dung CK:{" "}
-                            <strong className="font-mono text-[#07172B]">
-                              {order.order_code}
-                            </strong>
-                          </p>
-                        </div>
+                      <div className="mt-4">
+                        <VietQRCard
+                          compact
+                          qrUrl={qrUrl}
+                          orderCode={order.order_code}
+                          amountVnd={order.total_vnd}
+                          bankName={bankConfig.bankName}
+                          accountNumber={bankConfig.accountNumber}
+                          accountName={bankConfig.accountName}
+                          bankBranch={bankConfig.bankBranch}
+                        />
                       </div>
                     );
                   })()}
