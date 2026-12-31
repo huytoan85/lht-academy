@@ -202,12 +202,16 @@ export default async function StudentDashboardPage({
             <LineChart className="h-5 w-5 text-[#D6B15E]" />
           </div>
           <p className="mt-3 text-sm text-[#102B50]/75">
-            Theo dõi tỷ lệ hoàn thành bài giảng, bài kiểm tra và chứng nhận cá
-            nhân.
+            Theo dõi tỷ lệ hoàn thành bài giảng và tiến độ học tập theo từng
+            khóa học của bạn.
           </p>
-          <div className="mt-5 rounded-xl border border-dashed border-[#102B50]/20 bg-[#F4F7FB] p-4 text-xs text-[#102B50]/75">
-            Dữ liệu tiến độ chi tiết sẽ đồng bộ tự động khi bạn bắt đầu học ở{" "}
-            <strong>PHASE 3</strong>.
+          <div className="mt-5">
+            <Link
+              href="/my-learning"
+              className="inline-flex h-10 items-center rounded-xl border border-[#102B50]/20 px-4 text-xs font-semibold text-[#102B50] hover:bg-[#F4F7FB]"
+            >
+              Xem tiến độ học tập →
+            </Link>
           </div>
         </Card>
       </div>

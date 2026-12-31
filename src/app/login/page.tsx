@@ -146,7 +146,7 @@ function LoginFormContent() {
               id="email"
               type="text"
               autoComplete="username"
-              placeholder="huytoan85 hoặc hocvien@example.com"
+              placeholder="Admin hoặc hocvien@example.com"
               {...register("email")}
               className="h-11 w-full rounded-xl border border-[#102B50]/15 bg-[#F4F7FB] pl-10 pr-4 text-sm text-[#07172B] focus:border-[#43C8F5] focus:bg-white focus:outline-none"
             />

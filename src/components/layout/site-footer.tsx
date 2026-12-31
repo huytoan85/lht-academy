@@ -112,12 +112,10 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/55 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-center border-t border-white/10 pt-8 text-xs text-white/55 text-center">
           <p>
-            © {new Date().getFullYear()} LHT ACADEMY (LHT ACADEMY). Bảo
-            lưu mọi quyền.
+            © {new Date().getFullYear()} LHT ACADEMY. Bảo lưu mọi quyền.
           </p>
-          <p>Phase 2 • Next.js App Router &amp; Supabase Auth + RLS</p>
         </div>
       </div>
     </footer>
